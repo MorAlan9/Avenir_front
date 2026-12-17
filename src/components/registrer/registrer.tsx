@@ -151,7 +151,7 @@ const Register: React.FC = () => {
                             type={mostrarPassword ? "text" : "password"}
                             className="form-input"
                             id="contrasena"
-                            placeholder="Mínimo 6 caracteres"
+                            placeholder="Mínimo 8, con letras y números"
                             value={contrasena}
                             onChange={(e) => setContrasena(e.target.value)}
                             style={{ paddingRight: "45px", width: "100%", boxSizing: "border-box" }}
