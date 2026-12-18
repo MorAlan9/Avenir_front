@@ -3,6 +3,7 @@ import { LogIn, MapPin, RefreshCw, AlertTriangle } from "lucide-react";
 import api from "../../service/api";
 import { obtenerUbicacionValidada } from "../../service/geolocalizacion";
 import { sincronizarFichajesPendientes } from "../../service/sincronizarFichajes";
+import { encolarFichaje, esErrorDeRed, formatearFechaLocalISO } from "../../service/offlineQueue";
 
 interface Props {
     darkMode?: boolean;
@@ -62,14 +63,22 @@ const IngresoObligatorioGate: React.FC<Props> = ({ darkMode = false }) => {
         try {
             const loginLatitud = localStorage.getItem("loginLat");
             const loginLongitud = localStorage.getItem("loginLng");
-            await api.post("/asistencia/ingreso", {
+            const payload = {
                 emailUsuario: email,
                 latitud,
                 longitud,
                 idEmpresa: idEmpresa || null,
                 loginLatitud,
                 loginLongitud
-            }, obtenerHeaders());
+            };
+            try {
+                await api.post("/asistencia/ingreso", payload, obtenerHeaders());
+            } catch (err: any) {
+                if (!esErrorDeRed(err)) throw err;
+                // Sin señal: el ingreso queda guardado en el dispositivo (igual que en Ingreso y Egreso)
+                // y se envía solo cuando vuelve la conexión, con la hora real en que se marcó.
+                encolarFichaje("ingreso", { ...payload, horaRealDispositivo: formatearFechaLocalISO(new Date()) });
+            }
             setNecesitaIngreso(false);
         } catch (err: any) {
             setError(err.response?.data || "Error al registrar el ingreso. Volvé a intentar.");

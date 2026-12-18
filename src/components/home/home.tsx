@@ -287,8 +287,18 @@ const Home: React.FC = () => {
             return;
         }
         limpiarSesionConservandoPendientes();
-        window.location.href = "/login";
+        // replace: el panel no queda en el historial, así que "Atrás" no lo vuelve a mostrar.
+        window.location.replace("/login");
     };
+
+    // Si el navegador restaura el panel desde su memoria (botón Atrás) y ya no hay sesión, vuelve al login.
+    useEffect(() => {
+        const alMostrar = (e: PageTransitionEvent) => {
+            if (e.persisted && !localStorage.getItem("token")) window.location.replace("/login");
+        };
+        window.addEventListener("pageshow", alMostrar);
+        return () => window.removeEventListener("pageshow", alMostrar);
+    }, []);
 
     const handleIrAlMapaConZoom = (punto: { lat: number; lng: number; titulo?: string }) => {
         setPuntoEnfocadoMapa({ ...punto, timestamp: Date.now() });

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { validarNombrePersona, validarEmail as validarEmailRegla, validarContrasena, soloLetras } from "../../service/validaciones";
 import api from "../../service/api";
 import { useNavigate } from "react-router-dom";
 import { UserPlus, LogIn, Eye, EyeOff, Loader2 } from "lucide-react";
@@ -19,25 +20,17 @@ const Register: React.FC = () => {
     const [mensajeCarga, setMensajeCarga] = useState("Registrando...");
     const navigate = useNavigate();
 
-    const validarEmail = (email: string) => {
-        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return regex.test(email);
-    };
-
-    const validarPassword = (password: string) => {
-        return password.length >= 6;
-    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
 
-        if (!validarEmail(email)) {
-            setError("El email no es válido");
-            return;
-        }
-        if (!validarPassword(contrasena)) {
-            setError("La contraseña debe tener al menos 6 caracteres");
+        const errorValidacion = validarNombrePersona(nombre, "nombre")
+            ?? validarNombrePersona(apellido, "apellido")
+            ?? validarEmailRegla(email)
+            ?? validarContrasena(contrasena);
+        if (errorValidacion) {
+            setError(errorValidacion);
             return;
         }
 
@@ -119,7 +112,7 @@ const Register: React.FC = () => {
                             id="nombre"
                             placeholder="Ej. Juan"
                             value={nombre}
-                            onChange={(e) => setNombre(e.target.value)}
+                            onChange={(e) => setNombre(soloLetras(e.target.value))}
                             required
                         />
                     </div>
@@ -131,7 +124,7 @@ const Register: React.FC = () => {
                             id="apellido"
                             placeholder="Ej. Perez"
                             value={apellido}
-                            onChange={(e) => setApellido(e.target.value)}
+                            onChange={(e) => setApellido(soloLetras(e.target.value))}
                             required
                         />
                     </div>
@@ -158,7 +151,7 @@ const Register: React.FC = () => {
                             type={mostrarPassword ? "text" : "password"}
                             className="form-input"
                             id="contrasena"
-                            placeholder="Mínimo 6 caracteres"
+                            placeholder="Mínimo 8, con letras y números"
                             value={contrasena}
                             onChange={(e) => setContrasena(e.target.value)}
                             style={{ paddingRight: "45px", width: "100%", boxSizing: "border-box" }}

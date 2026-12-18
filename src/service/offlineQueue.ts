@@ -45,6 +45,7 @@ export function limpiarSesionConservandoPendientes() {
     let cola: string | null = null;
     try { cola = localStorage.getItem(CLAVE); } catch { /* sin acceso: no hay nada que conservar */ }
     localStorage.clear();
+    try { sessionStorage.clear(); } catch { /* sin acceso: nada que limpiar */ }
     if (cola) {
         try { localStorage.setItem(CLAVE, cola); } catch { /* cuota o modo privado: no es critico */ }
     }

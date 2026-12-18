@@ -8,7 +8,7 @@ interface Props {
 export const PasswordMatrix: React.FC<Props> = ({ contrasena }) => {
   if (!contrasena) return null;
 
-  const tieneMinimo = contrasena.length >= 6;
+  const tieneMinimo = contrasena.length >= 8;
   const tieneNumero = /\d/.test(contrasena);
   const tieneMayus = /[A-Z]/.test(contrasena);
 
@@ -48,7 +48,7 @@ export const PasswordMatrix: React.FC<Props> = ({ contrasena }) => {
             <div
               key={index}
               className="char-badge-anim"
-              title={`Carácter ${index + 1}: ${esMayus ? 'Mayúscula (✓)' : esNumero ? 'Número (✓)' : esCaracterValido ? 'Válido (✓)' : 'Falta mayúscula/número o min 6 chars (✕)'}`}
+              title={`Carácter ${index + 1}: ${esMayus ? 'Mayúscula (✓)' : esNumero ? 'Número (✓)' : esCaracterValido ? 'Válido (✓)' : 'Falta mayúscula/número o mín. 8 caracteres (✕)'}`}
               style={{
                 width: "30px",
                 height: "32px",

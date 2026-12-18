@@ -259,7 +259,7 @@ const GestorUsuarios: React.FC<Props> = ({ onIrAlMapa }) => {
                         <AddressAutocomplete value={direccion} onSelectAddress={handleSelectAddress} />
                     </div>
                     <div className="form-group">
-                        <label>{modoEdicion ? "Nueva Contraseña (Opcional)" : "Contraseña (mínimo 6 chars)"}</label>
+                        <label>{modoEdicion ? "Nueva Contraseña (Opcional)" : "Contraseña (mín. 8, letras y números)"}</label>
                         <input type="password" value={contrasena} onChange={(e) => setContrasena(e.target.value)} required={!modoEdicion} />
                     </div>
                     <div className="form-group">

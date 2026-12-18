@@ -150,7 +150,7 @@ const MiPerfilComponent: React.FC = () => {
                                 className="form-input"
                                 value={nuevaContrasena}
                                 onChange={(e) => setNuevaContrasena(e.target.value)}
-                                placeholder="Mínimo 6 caracteres"
+                                placeholder="Mínimo 8, con letras y números"
                                 style={{ paddingRight: "40px" }}
                             />
                             <button type="button" onClick={() => setMostrarPassword(!mostrarPassword)} style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#64748b" }}>
