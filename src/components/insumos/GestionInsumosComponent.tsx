@@ -56,12 +56,16 @@ const GestionInsumosComponent: React.FC = () => {
     const [error, setError] = useState("");
     const [mensaje, setMensaje] = useState("");
 
+    const [cargandoInsumos, setCargandoInsumos] = useState(true);
+
     const cargarInsumos = async () => {
         try {
             const res = await api.get("/insumos", obtenerHeaders());
             setInsumos(res.data);
         } catch (err) {
             console.error("Error al cargar insumos", err);
+        } finally {
+            setCargandoInsumos(false);
         }
     };
 
@@ -356,7 +360,9 @@ const GestionInsumosComponent: React.FC = () => {
                                                 </td>
                                             )}
                                         </tr>
-                                    )) : (
+                                    )) : cargandoInsumos ? (
+                                        <tr><td colSpan={7} className="txt-vacio" role="status">Cargando insumos...</td></tr>
+                                    ) : (
                                         <tr><td colSpan={7} className="txt-vacio">No hay insumos para este filtro.</td></tr>
                                     )}
                                 </tbody>
