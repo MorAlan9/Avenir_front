@@ -42,6 +42,7 @@ import {
   Siren
 } from "lucide-react";
 import api from "../../service/api";
+import { calcularSesionActualizada } from "../../service/authHelper";
 import { obtenerPendientes, limpiarSesionConservandoPendientes } from "../../service/offlineQueue";
 import logoAvenir from "../../assets/avenir-logo.png";
 import GestorUsuarios from "../gestorUsuarios/gestorUsuarios";
@@ -250,9 +251,29 @@ const Home: React.FC = () => {
 
         window.addEventListener("rolesActualizados", handleEventoRolesActualizados);
 
+        // Los permisos se guardan al iniciar sesion: se vuelven a pedir al servidor para que tildar uno en Roles se note sin salir.
+        const refrescarSesion = async () => {
+            if (!localStorage.getItem("token")) return;
+            try {
+                const res = await api.get("/usuarios/yo");
+                const guardada = JSON.parse(localStorage.getItem("usuario") || "{}");
+                const nueva = calcularSesionActualizada(guardada, localStorage.getItem("rolOriginal") || "", res.data || {});
+                if (nueva) {
+                    localStorage.setItem("usuario", JSON.stringify(nueva));
+                    localStorage.setItem("rolOriginal", String(nueva.rol));
+                    window.location.reload();
+                }
+            } catch {
+                // sin conexion o sesion vencida: se sigue con lo guardado
+            }
+        };
+        refrescarSesion();
+        window.addEventListener("focus", refrescarSesion);
+
         return () => {
             clearInterval(intervalId);
             window.removeEventListener("rolesActualizados", handleEventoRolesActualizados);
+            window.removeEventListener("focus", refrescarSesion);
         };
     }, []);
 
