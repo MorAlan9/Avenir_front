@@ -189,7 +189,7 @@ const ViaticosComponent: React.FC = () => {
                         </div>
                         <div className="form-section">
                             <label>Nueva tarifa ($/km)</label>
-                            <input type="number" step="0.01" min={0} className="form-input" value={nuevaTarifa} onChange={(e) => setNuevaTarifa(e.target.value as unknown as number)} required />
+                            <input type="number" step="0.01" min={0} max={1000000} className="form-input" value={nuevaTarifa} onChange={(e) => setNuevaTarifa(e.target.value as unknown as number)} required />
                         </div>
                         <div className="form-section" style={{ justifyContent: "flex-end" }}>
                             <button type="submit" className="btn-primario">Guardar Tarifa</button>
