@@ -82,7 +82,7 @@ export const GestionCatalogos: React.FC<Props> = ({ modulo, titulo, darkMode = f
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const textoLimpio = nombre.trim();
-    if (!textoLimpio) return;
+    if (!textoLimpio) { alert("Ingresá un nombre o descripción (no puede quedar vacío ni solo con espacios)."); return; }
 
     let valorNumerico = 1;
     if (esProbabilidad) {
