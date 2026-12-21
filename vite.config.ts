@@ -27,22 +27,11 @@ export default defineConfig({
       workbox: {
         // El bundle incluye three.js/globe.gl/leaflet y supera el límite por defecto de 2MB
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-        // El shell de la app (HTML/JS/CSS/íconos) se cachea para que la app
-        // instalada abra aunque no haya señal. Las llamadas a la API van por
-        // NetworkFirst: si hay conexión trae datos frescos, si no hay, sirve
-        // la última respuesta buena que haya visto (mejor que una pantalla en blanco).
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'avenir-api-cache',
-              networkTimeoutSeconds: 4,
-              cacheableResponse: { statuses: [0, 200] },
-              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 }
-            }
-          }
-        ]
+        // El shell de la app (HTML/JS/CSS/íconos) se cachea para que la app instalada abra aunque no haya señal.
+        // Los datos de la API NO se guardan acá: los guarda la propia app en el dispositivo, separados por persona
+        // (src/service/offline). Antes se cacheaban por dirección y, en un dispositivo compartido, la lista de una persona
+        // podía mostrársele a la siguiente.
+        navigateFallbackDenylist: [/^\/api\//]
       }
     })
   ],

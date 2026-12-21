@@ -1,4 +1,6 @@
 
+import { vaciarCache } from "./offline/almacen";
+
 export interface FichajePendiente {
     id: string;
     tipo: "ingreso" | "egreso";
@@ -42,13 +44,19 @@ function guardar(lista: FichajePendiente[]) {
  * (token, rol, tema, etc.) pero conserva la cola de fichajes sin enviar.
  */
 export function limpiarSesionConservandoPendientes() {
-    let cola: string | null = null;
-    try { cola = localStorage.getItem(CLAVE); } catch { /* sin acceso: no hay nada que conservar */ }
+    // Se conservan los cambios hechos sin conexión que todavía no se enviaron (fichajes, y el mapa de ids temporales de la cola general).
+    const conservar = [CLAVE, "avenir_mapa_ids_temporales"];
+    const guardados: [string, string][] = [];
+    for (const k of conservar) {
+        try { const v = localStorage.getItem(k); if (v) guardados.push([k, v]); } catch { /* sin acceso: no hay nada que conservar */ }
+    }
     localStorage.clear();
     try { sessionStorage.clear(); } catch { /* sin acceso: nada que limpiar */ }
-    if (cola) {
-        try { localStorage.setItem(CLAVE, cola); } catch { /* cuota o modo privado: no es critico */ }
+    for (const [k, v] of guardados) {
+        try { localStorage.setItem(k, v); } catch { /* cuota o modo privado: no es critico */ }
     }
+    // Lo leído de la base (datos de la persona) no queda en el dispositivo después de salir; la cola de cambios sí.
+    void vaciarCache();
 }
 
 export function encolarFichaje(tipo: "ingreso" | "egreso", payload: Record<string, unknown>): FichajePendiente {
