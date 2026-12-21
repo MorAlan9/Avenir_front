@@ -86,10 +86,34 @@ export const IperFormularioWizard: React.FC<Props> = ({ darkMode }) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleNext = () => setPaso(p => Math.min(p + 1, 6));
+  // Avisa lo que falta antes de pasar al paso siguiente (el servidor también lo exige).
+  const faltanteDelPaso = (): string | null => {
+    if (paso === 1) {
+      if (!formData.idResponsable.trim()) return "Indicá el responsable.";
+      if (!formData.fechaReporte) return "Indicá la fecha de reporte.";
+      if (formData.fechaReporte > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) return "La fecha de reporte no puede ser futura.";
+      if (!formData.empresa) return "Elegí la empresa auditada.";
+    }
+    if (paso === 2) {
+      if (!formData.descripcionRiesgo.trim()) return "Describí el riesgo.";
+      if (!formData.tipoRiesgo) return "Elegí el tipo de riesgo.";
+    }
+    if (paso === 6 && formData.fechaCierre && formData.fechaReporte && formData.fechaCierre < formData.fechaReporte) {
+      return "La fecha de cierre no puede ser anterior a la fecha de reporte.";
+    }
+    return null;
+  };
+  const handleNext = () => {
+    const falta = faltanteDelPaso();
+    if (falta) { alert(falta); return; }
+    setPaso(p => Math.min(p + 1, 6));
+  };
   const handlePrev = () => setPaso(p => Math.max(p - 1, 1));
 
   const handleSubmitFinal = async () => {
+    if (enviando) return;
+    const falta = faltanteDelPaso();
+    if (falta) { alert(falta); return; }
     setEnviando(true);
     try {
       const data = new FormData();
