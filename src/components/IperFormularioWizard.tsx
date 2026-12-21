@@ -11,6 +11,8 @@ import type { TipoRiesgo, CategoriaRiesgo, CausaRiesgo, ProbabilidadPrioridad } 
 
 interface Props {
   darkMode?: boolean;
+  /** Se llama al terminar el envío (o el guardado en el dispositivo si no hay conexión): la pantalla vuelve al inicio sin recargar la web. */
+  alEnviar?: () => void;
 }
 
 interface EmpresaOpcion {
@@ -18,7 +20,7 @@ interface EmpresaOpcion {
   nombre: string;
 }
 
-export const IperFormularioWizard: React.FC<Props> = ({ darkMode }) => {
+export const IperFormularioWizard: React.FC<Props> = ({ darkMode, alEnviar }) => {
   const [paso, setPaso] = useState(1);
 
   const isDark = darkMode ?? (
@@ -125,12 +127,14 @@ export const IperFormularioWizard: React.FC<Props> = ({ darkMode }) => {
         }
       });
 
-      await api.post("/iper/formularios", data, {
+      const resp = await api.post("/iper/formularios", data, {
         headers: { "Content-Type": "multipart/form-data" }
       });
 
-      alert("¡Formulario IPER enviado con éxito!");
-      window.location.href = "/home";
+      alert(resp.headers?.["x-pendiente"] === "1"
+        ? "Sin conexión: el formulario IPER quedó guardado en este dispositivo y se enviará solo cuando vuelva la señal."
+        : "¡Formulario IPER enviado con éxito!");
+      if (alEnviar) alEnviar(); else window.location.href = "/home";
     } catch (err) {
       console.error("Error enviando IPER:", err);
       alert("Error al enviar el reporte IPER.");

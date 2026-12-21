@@ -62,6 +62,9 @@ import BienvenidaModal from "../ayuda/BienvenidaModal";
 import IngresoObligatorioGate from "./IngresoObligatorioGate";
 import AyudaFlotante from "../ayuda/AyudaFlotante";
 import ConectividadIndicador from "./ConectividadIndicador";
+import AvisoSinConexion from "./AvisoSinConexion";
+import LimiteDeErrores from "../common/LimiteDeErrores";
+import { EVENTO_SINCRONIZADO } from "../../service/offline/sincronizador";
 import InstalarAppBoton from "../pwa/InstalarAppBoton";
 import PresenciaHeartbeat from "./PresenciaHeartbeat";
 import PanelPresenciaComponent from "../presencia/PanelPresenciaComponent";
@@ -103,6 +106,17 @@ const TITULOS_VISTA: Record<string, string> = {
 
 const Home: React.FC = () => {
     const [vistaActiva, setVistaActiva] = useState<"usuarios" | "roles" | "empresas" | "horarios" | "asistencia" | "iper" | "iper-form" | "iper-historial" | "ats" | "permisos-usuario" | "mapa" | "insumos" | "viaticos" | "tareas" | "documentos" | "cronograma" | "mi-perfil" | "estado-sistema" | "ayuda" | "presencia" | "estadisticas" | "relevamientos" | "incidentes" | "vencimientos" | "capacitaciones" | "epp" | "mediciones" | "auditorias" | "emergencias">("usuarios");
+    // Cuando se envían los cambios hechos sin conexión, la pantalla abierta se recarga para mostrar los datos reales (salvo que la persona esté escribiendo).
+    const [versionDatos, setVersionDatos] = useState(0);
+    useEffect(() => {
+        const alSincronizar = () => {
+            const a = document.activeElement as HTMLElement | null;
+            if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+            setVersionDatos((v) => v + 1);
+        };
+        window.addEventListener(EVENTO_SINCRONIZADO, alSincronizar);
+        return () => window.removeEventListener(EVENTO_SINCRONIZADO, alSincronizar);
+    }, []);
     const [rolesDisponibles, setRolesDisponibles] = useState<RolBD[]>([]);
     const [rolActivoTesting, setRolActivoTesting] = useState<string>("");
 
@@ -634,9 +648,11 @@ const Home: React.FC = () => {
 
                 {}
                 <main id="contenido-principal" tabIndex={-1} aria-label="Contenido principal" style={{ padding: "20px", paddingBottom: "110px", flex: 1, minWidth: 0 }}>
+                    <AvisoSinConexion />
                     {/* Encabezado principal para lectores de pantalla: anuncia la pantalla al cambiar de módulo */}
                     <h1 className="av-sr-only" aria-live="polite">{TITULOS_VISTA[vistaActiva] ?? "Avenir"}</h1>
-                    <div className={vistaActiva === "mapa" ? "av-pagina av-pagina-ancha" : "av-pagina"}>
+                    <LimiteDeErrores reiniciarCon={`${vistaActiva}-${versionDatos}`}>
+                    <div key={versionDatos} className={vistaActiva === "mapa" ? "av-pagina av-pagina-ancha" : "av-pagina"}>
                     {vistaActiva === "usuarios" && <GestorUsuarios onIrAlMapa={handleIrAlMapaConZoom} />}
                     {vistaActiva === "permisos-usuario" && <GestorPermisosUsuarios darkMode={darkMode} />}
                     {vistaActiva === "roles" && <GestorRoles />}
@@ -657,7 +673,7 @@ const Home: React.FC = () => {
                     {vistaActiva === "tareas" && <AsignacionTareasComponent darkMode={darkMode} />}
                     {vistaActiva === "ayuda" && <CentroAyudaComponent darkMode={darkMode} />}
                     {vistaActiva === "iper" && <AdminCatalogosPage darkMode={darkMode} />}
-                    {vistaActiva === "iper-form" && <IperFormularioWizard />}
+                    {vistaActiva === "iper-form" && <IperFormularioWizard alEnviar={() => setVistaActiva("iper-historial")} />}
                     {vistaActiva === "iper-historial" && <HistorialIperComponent />}
                     {vistaActiva === "ats" && <GestionAtsComponent />}
                     {vistaActiva === "mapa" && <MapaGeolocalizacion darkMode={darkMode} puntoEnfocado={puntoEnfocadoMapa} />}
@@ -667,6 +683,7 @@ const Home: React.FC = () => {
                     {vistaActiva === "estado-sistema" && <EstadoSistemaComponent />}
                     {vistaActiva === "presencia" && <PanelPresenciaComponent darkMode={darkMode} />}
                     </div>
+                    </LimiteDeErrores>
                 </main>
             </div>
 
