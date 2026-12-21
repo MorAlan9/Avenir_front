@@ -62,6 +62,7 @@ import BienvenidaModal from "../ayuda/BienvenidaModal";
 import IngresoObligatorioGate from "./IngresoObligatorioGate";
 import AyudaFlotante from "../ayuda/AyudaFlotante";
 import ConectividadIndicador from "./ConectividadIndicador";
+import AvisoSinConexion from "./AvisoSinConexion";
 import InstalarAppBoton from "../pwa/InstalarAppBoton";
 import PresenciaHeartbeat from "./PresenciaHeartbeat";
 import PanelPresenciaComponent from "../presencia/PanelPresenciaComponent";
@@ -634,6 +635,7 @@ const Home: React.FC = () => {
 
                 {}
                 <main id="contenido-principal" tabIndex={-1} aria-label="Contenido principal" style={{ padding: "20px", paddingBottom: "110px", flex: 1, minWidth: 0 }}>
+                    <AvisoSinConexion />
                     {/* Encabezado principal para lectores de pantalla: anuncia la pantalla al cambiar de módulo */}
                     <h1 className="av-sr-only" aria-live="polite">{TITULOS_VISTA[vistaActiva] ?? "Avenir"}</h1>
                     <div className={vistaActiva === "mapa" ? "av-pagina av-pagina-ancha" : "av-pagina"}>
