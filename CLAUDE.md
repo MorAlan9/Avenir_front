@@ -37,3 +37,6 @@ Detalle y propuesta en `docs/ACCESIBILIDAD.md`. Resumen técnico:
 
 ## Estado general (2026-10-30)
 Render (backend de Avenir) está **pago** desde el 2026-10-30; la suspensión del 26/10 quedó resuelta. Revalidar el plan real en el panel antes de asumir que ya no se duerme. Este repo es público: el detalle por sistema, comercial y de licencias vive en los CLAUDE.md de los repos privados. **No probado:** producción real, celular real, lector de pantalla real.
+
+## README (2026-12-28)
+El README describe el proyecto para reclutadores (qué hace, tecnologías, cómo correrlo). Sin datos de clientes ni URLs internas.

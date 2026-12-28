@@ -1,73 +1,37 @@
-# React + TypeScript + Vite
+# Avenir · Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Plataforma web para gestionar **seguridad e higiene laboral**: relevamientos de riesgo, fichajes del personal y seguimiento de técnicos en el mapa. Es mi proyecto de tesina 2026 del Técnico Superior en Desarrollo de Software (ISAUI).
 
-Currently, two official plugins are available:
+Este repositorio tiene el **frontend**. El backend (Spring Boot, Java) está en un repositorio privado.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Qué hace
 
-## React Compiler
+- **Relevamientos e IPER:** formularios guiados paso a paso para identificar peligros y evaluar riesgos.
+- **Fichajes:** ingreso y egreso del personal, también **sin conexión**: los fichajes se guardan en el dispositivo y se envían solos cuando vuelve la señal.
+- **Mapa en tiempo real:** ubicación de los técnicos activos con Leaflet y OpenStreetMap.
+- **Gestión:** incidentes, capacitaciones, elementos de protección personal (EPP), vencimientos, documentos y firmas.
+- **Usuarios y roles:** login con JWT contra la API y permisos por rol.
+- **Estadísticas:** gráficos con Recharts.
+- **Instalable (PWA)** y con panel de **accesibilidad** (contraste, tamaño de letra, foco visible). Medido con axe-core: 0 errores de contraste y de nombres accesibles en 28 pantallas.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tecnologías
 
-## Expanding the ESLint configuration
+React · TypeScript · Vite · React Router · Axios · Leaflet · Recharts · Vitest · ESLint
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Cómo correrlo
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Necesitás Node.js 20.19 o superior (lo pide Vite 8).
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev      # entorno de desarrollo
+npm run build    # compila para producción
+npm test         # pruebas con Vitest
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+La dirección del backend se configura con la variable `VITE_API_BASE_URL` en un archivo `.env`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Autor
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+**Alan Rodrigo Moreno** · Desarrollador Java Full Stack Junior
+[Portafolio](https://moralan9.github.io) · [LinkedIn](https://www.linkedin.com/in/alan-rodrigo-moreno)
